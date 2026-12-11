@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e4e6ee">
+<title>Morning Report · An Illustrated Journey</title>
+<style>
+:root{
+  --p:#6750A4;--on-p:#fff;--pc:#EADDFF;--on-pc:#21005D;--sc:#E8DEF8;--on-sc:#1D192B;
+  --tc:#FFD8E4;--on-tc:#31111D;--t:#7D5260;--s:#FEF7FF;--sch:#F3EDF7;--schh:#ECE6F0;
+  --on-s:#1D1B20;--on-sv:#49454F;--out:#79747E;--err:#B3261E;--ec:#F9DEDC;--on-ec:#410E0B;
+  --ok:#386A20;--okc:#B7F397;
+  --emph:cubic-bezier(.2,0,0,1);--emph-dec:cubic-bezier(.05,.7,.1,1);
+  --e1:0 1px 2px rgba(0,0,0,.3),0 1px 3px 1px rgba(0,0,0,.15);
+  --e3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15);
+  --e5:0 4px 4px rgba(0,0,0,.3),0 8px 12px 6px rgba(0,0,0,.15);
+  font-family:Roboto,"Google Sans","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#141218;color:var(--on-s);overflow:hidden;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+/* top app bar */
+.appbar{height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;background:var(--sch);box-shadow:var(--e1);position:relative;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:230px}
+.logo{width:40px;height:40px;border-radius:14px;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:700}
+.brand h1{font-size:18px;margin:0;font-weight:600}.brand small{display:block;font-size:12px;color:var(--on-sv)}
+#steps{display:flex;gap:6px;flex:1;justify-content:safe center;overflow:auto}
+.step{height:40px;padding:0 14px;border-radius:12px;background:transparent;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--on-sv);white-space:nowrap;transition:background .3s var(--emph)}
+.step i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--schh)}
+.step.done i{background:var(--okc);color:var(--ok)}.step.active{background:var(--sc);color:var(--on-sc)}.step.active i{background:var(--p);color:#fff}
+.step:disabled{opacity:.4;cursor:not-allowed}.step:not(:disabled):hover{background:var(--schh)}
+.step:not(.active){font-size:0;gap:0;padding:0 8px}.step:not(.active) i{font-size:12px}@media(min-width:1280px){.step:not(.active){font-size:13px;gap:8px;padding:0 14px}}
+.switch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--on-sv);cursor:pointer;min-width:150px;justify-content:flex-end}
+.switch input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--schh);border:2px solid var(--out);position:relative;cursor:pointer;transition:.2s}
+.switch input::after{content:"";position:absolute;top:5px;left:5px;width:12px;height:12px;border-radius:50%;background:var(--out);transition:.2s var(--emph)}
+.switch input:checked{background:var(--p);border-color:var(--p)}.switch input:checked::after{left:21px;top:3px;width:16px;height:16px;background:#fff}
+/* stage */
+main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column;background:#141218}
+#scroller{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#stage{position:relative;flex:none;margin:auto;overflow:hidden;background:#222}
+#scene{position:absolute;inset:0;width:100%;height:100%;transition:opacity .4s var(--emph),transform .4s var(--emph)}
+#scene.out{opacity:0;transform:translateX(-3%)}#scene.in{opacity:0;transform:translateX(3%);transition:none}
+#bubbles{position:absolute;inset:0;pointer-events:none}
+.bubble{position:absolute;transform:translate(-50%,-100%) scale(.6);opacity:0;background:var(--pc);color:var(--on-pc);padding:10px 16px;border-radius:20px;font-size:clamp(11px,1.15vw,17px);font-weight:500;max-width:26%;box-shadow:var(--e3);transition:.35s var(--emph-dec)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--pc)}
+.bubble.show{opacity:1;transform:translate(-50%,-100%) scale(1)}.bubble.doc{background:var(--sc);color:var(--on-sc)}.bubble.doc::after{border-top-color:var(--sc)}
+/* hud */
+.dock{position:absolute;left:2%;right:2.5%;bottom:3%;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;pointer-events:none;z-index:3}.dock>*{pointer-events:auto}
+.hud-card{width:min(320px,34vw);background:var(--s);border-radius:24px;padding:14px 18px 16px;box-shadow:var(--e3);transition:.4s var(--emph)}
+.hud-card h2{margin:0;font-size:clamp(14px,1.4vw,19px);font-weight:600}.hud-card p{max-height:60px;overflow:hidden;transition:.5s var(--emph);margin:4px 0 10px;font-size:clamp(11px,.95vw,13px);color:var(--on-sv)}
+.hud-card.compact p{max-height:0;opacity:0;margin:0 0 6px}.hud-card.compact{padding:10px 16px 12px}.bar{height:6px;border-radius:3px;background:var(--schh);overflow:hidden}.bar b{display:block;height:100%;background:var(--p);border-radius:3px;transition:width .5s var(--emph)}
+.hud-card small{display:block;margin-top:6px;font-size:12px;color:var(--on-sv)}
+#next{flex:none;height:56px;padding:0 24px 0 20px;border-radius:16px;background:var(--p);color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;gap:10px;box-shadow:var(--e3);transition:.3s var(--emph)}
+#next:disabled{background:var(--schh);color:var(--out);box-shadow:none;cursor:not-allowed}
+#next:not(:disabled):hover{box-shadow:var(--e5);filter:brightness(1.1)}
+#next.ready{animation:fabpulse 1.6s infinite}
+@keyframes fabpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+/* hotspots */
+.hs{cursor:pointer;opacity:0;transition:opacity .5s}.hsin{transform:scale(var(--hsz,1))}.hs.on{opacity:1}
+.hs .ring{fill:var(--p);opacity:.35;transform-box:fill-box;transform-origin:center;animation:pulse 1.8s var(--emph) infinite}
+.hs.seen .ring{animation:none;opacity:0}
+.hs .core{fill:var(--p);stroke:#fff;stroke-width:4;transition:.3s}
+.hs.seen .core{fill:var(--ok)}
+.hs:hover .core,.hs:focus-visible .core{transform-box:fill-box;transform-origin:center;transform:scale(1.18)}
+.hs .lab rect{fill:var(--s);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}.hs .lab text{fill:var(--on-s);font-size:21px;font-weight:600;font-family:inherit}
+.hs:focus{outline:none}
+@keyframes pulse{0%{transform:scale(.8);opacity:.5}100%{transform:scale(2.2);opacity:0}}
+/* figures */
+.fig{transition:transform .9s var(--emph)}
+.fig line,.fig path.l{stroke-linecap:round;fill:none}
+.fig .thigh,.fig .calf,.fig .upper,.fig .fore,.fig .rot{transition:transform .7s var(--emph)}
+.fig .bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-1.5px)}}
+.stand .upper.l{transform:rotate(5deg)}.stand .upper.r{transform:rotate(-5deg)}.stand .fore{transform:rotate(-8deg)}
+.walk .bob{animation:walkbob .45s ease-in-out infinite}@keyframes walkbob{50%{transform:translateY(-4px)}}
+.walk .thigh.l,.walk .upper.r{animation:swA .9s ease-in-out infinite}.walk .thigh.r,.walk .upper.l{animation:swB .9s ease-in-out infinite}
+.walk .calf.l{animation:knA .9s ease-in-out infinite}.walk .calf.r{animation:knB .9s ease-in-out infinite}
+.walk .fore{transform:rotate(-20deg)}
+@keyframes swA{0%,100%{transform:rotate(28deg)}50%{transform:rotate(-28deg)}}@keyframes swB{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(28deg)}}
+@keyframes knA{0%{transform:rotate(4deg)}25%{transform:rotate(4deg)}50%{transform:rotate(4deg)}75%{transform:rotate(55deg)}100%{transform:rotate(4deg)}}
+@keyframes knB{0%{transform:rotate(4deg)}25%{transform:rotate(55deg)}50%{transform:rotate(4deg)}100%{transform:rotate(4deg)}}
+.sit .thigh{transform:rotate(-90deg)}.sit .thigh.l{transform:rotate(-84deg)}.sit .calf{transform:rotate(90deg)}.sit .upper{transform:rotate(-12deg)}.sit .fore{transform:rotate(-60deg)}
+.lie .rot{transform:rotate(-90deg)}.lie .upper{transform:rotate(6deg)}.lie .fore{transform:rotate(0)}.lie .calf{transform:rotate(3deg)}.lie .bob{animation:bob 4s ease-in-out infinite}
+.armup .upper.r{transform:rotate(-82deg)}.armup .fore.r{transform:rotate(-4deg)}
+.point .upper.r{transform:rotate(-112deg)}.point .fore.r{transform:rotate(-6deg)}
+.hold .upper.r{transform:rotate(-30deg)}.hold .fore.r{transform:rotate(-80deg)}.hold .upper.l{transform:rotate(-24deg)}.hold .fore.l{transform:rotate(-80deg)}
+.wave .upper.r{animation:wave .7s ease-in-out infinite alternate}@keyframes wave{from{transform:rotate(-150deg)}to{transform:rotate(-120deg)}}
+.talk .head{animation:talk 1.2s ease-in-out infinite}@keyframes talk{50%{transform:translateY(-2px) rotate(2deg)}}
+.pulse-blur{animation:blur 3s ease-in-out infinite}@keyframes blur{50%{opacity:.25}}
+.ecg{animation:ecg 2.4s linear infinite}@keyframes ecg{to{transform:translateX(-200px)}}
+.heart{transform-box:fill-box;transform-origin:center;animation:beat 1s ease-in-out infinite}@keyframes beat{50%{transform:scale(1.12)}}
+.blink{animation:blink 1.2s steps(2) infinite}@keyframes blink{50%{opacity:.2}}
+.dust{animation:dust 6s linear infinite}@keyframes dust{to{transform:translateY(-30px);opacity:0}}
+/* dialog */
+#scrim{position:fixed;inset:0;background:rgba(20,18,24,.55);display:none;place-items:center;z-index:20;backdrop-filter:blur(3px)}
+#scrim.open{display:grid;animation:fade .25s}@keyframes fade{from{opacity:0}}
+.dlg{width:min(880px,94vw);max-height:88vh;display:flex;flex-direction:column;border-radius:28px;background:var(--s);box-shadow:var(--e5);overflow:hidden;animation:pop .45s var(--emph-dec)}
+@keyframes pop{from{transform:scale(.82) translateY(30px);opacity:0}}
+.dlg header{display:flex;align-items:center;gap:12px;padding:20px 24px 12px}
+.dlg header h3{margin:0;font-size:24px;font-weight:600;flex:1}.dlg header small{display:block;font-size:12px;font-weight:500;color:var(--p);letter-spacing:.8px;text-transform:uppercase}
+.x{width:40px;height:40px;border-radius:50%;background:transparent;font-size:22px;color:inherit}.x:hover{background:rgba(127,127,127,.2)}
+.tabs{display:flex;gap:4px;padding:0 24px;border-bottom:1px solid rgba(127,127,127,.25);overflow:auto}
+.tab{padding:12px 16px;background:none;font-weight:500;font-size:14px;color:var(--on-sv);border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--p);border-color:var(--p)}
+.body{padding:18px 24px 26px;overflow:auto;font-size:16px;line-height:1.45}
+.dlg.monitor{background:#0b1418;color:#c9f5df;box-shadow:0 0 0 8px #2b2f33,0 0 0 10px #50565b,var(--e5);border-radius:22px}
+.dlg.monitor header small{color:#6be3a4}.dlg.monitor .card{background:#12242b;color:#c9f5df}
+.dlg.paper{background:#fbf8ef;color:#2b2a26;background-image:repeating-linear-gradient(transparent 0 31px,#d9e2ef 31px 32px);border-radius:6px 6px 28px 28px}
+.dlg.paper header small{color:#a0402a}
+.dlg.film{background:#05080c;color:#cfe3f3;border-radius:14px;box-shadow:0 0 0 6px #1b2530,var(--e5)}.dlg.film header small{color:#7fb6e8}.dlg.film .card{background:#0e1823;color:#cfe3f3}
+.dlg.dark{background:var(--p);color:#fff}.dlg.dark header small{color:var(--pc)}
+.dlg.board{background:#fff;color:#1d1b20;border:10px solid #b7bdc3;border-radius:16px}
+.card{background:var(--sch);border-radius:20px;padding:14px 18px}.card h4{margin:0 0 6px;font-size:16px;font-weight:600}
+.grid{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.pc{background:var(--pc);color:var(--on-pc)}.scc{background:var(--sc);color:var(--on-sc)}.tcc{background:var(--tc);color:var(--on-tc)}.ecc{background:var(--ec);color:var(--on-ec)}.okc{background:var(--okc);color:#0a2000}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{padding:5px 14px;border-radius:999px;background:var(--sc);color:var(--on-sc);font-size:13px;font-weight:600}.chip.t{background:var(--tc);color:var(--on-tc)}.chip.p{background:var(--p);color:#fff}.chip.w{background:#fff;color:var(--on-sv);border:1px solid var(--schh)}.chip.e{background:var(--ec);color:var(--on-ec)}
+.big{font-size:56px;font-weight:700;line-height:1}.mid{font-size:34px;font-weight:700;line-height:1.05}.lbl{font-size:13px;opacity:.75}
+.dlg ul{margin:6px 0;padding-left:20px}.dlg li{margin:4px 0}
+.hi{color:var(--err);font-weight:700}
+.dlg.monitor .hi{color:#ff8a80}
+table.lab{width:100%;border-collapse:collapse}table.lab td{padding:6px 8px;border-bottom:1px solid rgba(0,0,0,.12)}table.lab td:last-child{text-align:right;font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.note{font-size:13px;opacity:.75;margin-top:10px}
+.pathbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.pathbtns button{padding:10px 16px;border-radius:14px;background:var(--sc);font-weight:600}.pathbtns button.on{background:var(--p);color:#fff}
+/* intro */
+#intro{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#381E72,#6750A4 60%,#7D5260);display:grid;place-items:center;color:#fff;text-align:center;transition:opacity .6s var(--emph)}
+#intro.gone{opacity:0;pointer-events:none}
+#intro h1{font-size:clamp(34px,6vw,72px);margin:0 0 8px}#intro p{font-size:clamp(15px,2vw,22px);opacity:.9;margin:0 0 28px}
+#intro .start{height:56px;padding:0 32px;border-radius:28px;background:var(--pc);color:var(--on-pc);font-size:17px;font-weight:700;box-shadow:var(--e3)}
+#intro .start:hover{filter:brightness(1.05);box-shadow:var(--e5)}
+#intro .hint{margin-top:18px;font-size:13px;opacity:.75}
+#introfig{width:min(520px,80vw);height:150px;margin:0 auto 10px;overflow:visible}
+@media(max-width:820px){.brand{min-width:0}.brand div:last-child{display:none}.switch{min-width:0}.switch span{display:none}.appbar{height:56px;padding:0 10px;gap:8px}.step.active{font-size:13px}.dlg{max-height:92dvh}.dlg header{padding:16px 16px 8px}.dlg header h3{font-size:20px}.body{padding:14px 16px 22px;font-size:15px}.tabs{padding:0 12px}.big{font-size:44px}.mid{font-size:26px}}
+body.portrait #scroller{flex:none}
+body.portrait .dock{position:static;flex:1;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;padding:14px 14px calc(14px + env(safe-area-inset-bottom));background:var(--sch);overflow:auto}
+body.portrait .hud-card{width:auto;box-shadow:none;background:var(--s)}body.portrait .hud-card.compact{padding:14px 18px 16px}body.portrait .hud-card.compact p{max-height:60px;opacity:1;margin:4px 0 10px}body.portrait .hud-card h2{font-size:18px}body.portrait .hud-card p{font-size:13px}
+body.portrait #next{height:56px;justify-content:center}
+@media(max-height:520px){.hud-card{padding:8px 12px}.hud-card h2{font-size:13px}.hud-card small{font-size:10px;margin-top:3px}#next{height:42px;font-size:13px;padding:0 14px}.appbar{height:48px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+
+/* ===== illustrated edition: ink outlines, muted paper palette ===== */
+:root{--p:#5a4a8c;--pc:#dcd8f0;--on-pc:#241a45;--sc:#e3e5f3;--on-sc:#221d3a;--tc:#f3dfe3;--s:#fbfaff;--sch:#eeeff7;--schh:#e1e3ee;--on-s:#221d33;--on-sv:#4c4863;--okc:#cfe8c4;--ink:#33294a;--paper:#e4e6ee;--ec:#f6dcdc}
+html,body,main,#scroller,#stage{background:var(--paper)}
+h1,h2,h3,.big,.mid{font-family:Georgia,"Iowan Old Style","Source Serif Pro",serif}
+.appbar{background:var(--paper);box-shadow:none;border-bottom:3px solid var(--ink)}
+.logo{background:var(--pc);color:var(--ink);border:2.5px solid var(--ink);border-radius:12px;font-family:Georgia,serif}
+.step.active{background:var(--pc);outline:2px solid var(--ink)}
+.hud-card,.bubble,#next:not(:disabled),.dlg:not(.board):not(.monitor):not(.film){border:3px solid var(--ink);box-shadow:5px 5px 0 rgba(51,41,74,.22)}
+#next:disabled{border:3px solid rgba(51,41,74,.25)}
+.hud-card{background:rgba(251,250,255,.96)}
+.bubble{background:#fff;color:var(--ink)}.bubble.doc{background:#f1eefb}.bubble::after{border-top-color:var(--ink)}.bubble.doc::after{border-top-color:var(--ink)}
+.dlg header h3{font-family:Georgia,serif}
+.dlg .card{border:2px solid rgba(51,41,74,.55)}
+.hs .lab rect{stroke:var(--ink);stroke-width:2.5}.hs .lab text{font-family:Georgia,serif;font-style:italic}
+.hs .core{stroke:var(--ink);stroke-width:3.5;fill:#f2b84b}.hs.seen .core{fill:#8cc17e}.hs .ring{fill:#f2b84b}
+.hs .lab rect{fill:#fffdf6}
+#scene{filter:saturate(.78)}
+#scene .bgl rect:not([opacity]):not([fill="none"]):not([fill="transparent"]):not([fill^="rgba"]),
+#scene .bgl circle:not([opacity]):not([fill="none"]):not([fill="transparent"]),
+#scene .bgl ellipse:not([opacity]),
+#scene .bgl path[fill]:not([fill="none"]):not([opacity]){stroke:var(--ink);stroke-width:3.2;stroke-linejoin:round}
+#scene .bgl line{opacity:.9}
+.fig .shd{transition:opacity .4s}.sit .shd,.lie .shd{opacity:0}
+#intro{background:radial-gradient(ellipse at 50% 42%,#f8f8fd 0,#e4e6ee 72%);color:var(--ink)}
+#intro h1{font-family:Georgia,serif;color:var(--ink)}
+#intro .start{background:var(--p);color:#fff;border:3px solid var(--ink);box-shadow:5px 5px 0 rgba(51,41,74,.25)}
+@media(max-width:820px){.appbar{border-bottom-width:2px}}
+</style>
+</head>
+<body>
+<!-- shared SVG defs -->
+<svg width="0" height="0" style="position:absolute"><defs>
+  <linearGradient id="gWallER" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3ecee"/><stop offset="1" stop-color="#bfd2d5"/></linearGradient>
+  <linearGradient id="gWallW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e9dc"/><stop offset="1" stop-color="#dacbb4"/></linearGradient>
+  <linearGradient id="gWallL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8eff4"/><stop offset="1" stop-color="#c9d9e3"/></linearGradient>
+  <linearGradient id="gWallR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f5c"/><stop offset="1" stop-color="#22253c"/></linearGradient>
+  <linearGradient id="gWallD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6ecd8"/><stop offset="1" stop-color="#e8d3ac"/></linearGradient>
+  <linearGradient id="gWallC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6ddd0"/><stop offset="1" stop-color="#b3c0ae"/></linearGradient>
+  <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cdd1db"/><stop offset="1" stop-color="#9da4b6"/></linearGradient>
+  <linearGradient id="gFloorW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfa684"/><stop offset="1" stop-color="#86705a"/></linearGradient>
+  <linearGradient id="gFloorD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33384f"/><stop offset="1" stop-color="#181b2b"/></linearGradient>
+  <linearGradient id="gMetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceff5"/><stop offset=".55" stop-color="#b5bccb"/><stop offset="1" stop-color="#d2d7e2"/></linearGradient>
+  <linearGradient id="gDark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#55596b"/><stop offset="1" stop-color="#272a38"/></linearGradient>
+  <linearGradient id="gMatt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbff"/><stop offset="1" stop-color="#cdd3df"/></linearGradient>
+  <linearGradient id="gScreen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a1a22"/><stop offset="1" stop-color="#123038"/></linearGradient>
+  <linearGradient id="gLight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08a62"/><stop offset="1" stop-color="#7a5c3e"/></linearGradient>
+  <linearGradient id="gCurt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7d9db8"/><stop offset=".25" stop-color="#9bb7cc"/><stop offset=".5" stop-color="#7596b2"/><stop offset=".75" stop-color="#9bb7cc"/><stop offset="1" stop-color="#7d9db8"/></linearGradient>
+  <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6d5ea"/><stop offset="1" stop-color="#eaf3f9"/></linearGradient>
+  <radialGradient id="gGlow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gBore" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#0a0d18"/><stop offset=".8" stop-color="#151c2e"/><stop offset="1" stop-color="#262f47"/></radialGradient>
+  <radialGradient id="gVig" gradientUnits="userSpaceOnUse" cx="800" cy="450" r="900" gradientTransform="translate(800 450) scale(1 .66) translate(-800 -450)"><stop offset=".64" stop-color="#e4e6ee" stop-opacity="0"/><stop offset=".9" stop-color="#e4e6ee" stop-opacity=".93"/><stop offset="1" stop-color="#e4e6ee"/></radialGradient>
+</defs></svg>
+
+<header class="appbar">
+  <div class="brand"><div class="logo">MR</div><div><h1>Morning Report</h1><small>Purple Team · illustrated edition</small></div></div>
+  <nav id="steps" aria-label="Rooms"></nav>
+  <label class="switch"><span>Free navigation</span><input type="checkbox" id="free" aria-label="Free navigation"></label>
+</header>
+<main><div id="scroller"><div id="stage">
+  <svg id="scene" viewBox="0 0 1600 900" role="img" aria-label="Hospital room"></svg>
+  <div id="bubbles"></div>
+</div></div>
+  <div class="dock"><div class="hud-card" id="hud"><h2 id="hudT"></h2><p id="hudP"></p><div class="bar"><b id="hudB" style="width:0"></b></div><small id="hudS"></small></div>
+  <button id="next" disabled><span id="nextT">Next</span><span>→</span></button></div>
+</main>
+
+<div id="scrim"><section class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dT">
+  <header><div style="flex:1"><small id="dK"></small><h3 id="dT"></h3></div><button class="x" id="dX" aria-label="Close">✕</button></header>
+  <div class="tabs" id="dTabs"></div><div class="body" id="dBody"></div>
+</section></div>
+
+<div id="intro">
+  <div>
+    <svg id="introfig" viewBox="0 0 520 150"></svg>
+    <h1>A Patient's Journey</h1>
+    <p>Morning Report · 55-year-old man with blurring of vision</p>
+    <button class="start" id="go">Meet the patient in the ER →</button>
+    <div class="hint">Tap the glowing spots in each room to uncover the case (swipe sideways on a phone to look around) · Esc closes cards · ← → switch rooms in free navigation</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const R=(x,y,w,h,f,rx=0,x2='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${x2}/>`;
+const T=(x,y,t,sz=24,f='#222',a='middle',w=600,x2='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${f}" text-anchor="${a}" font-weight="${w}" font-family="Roboto,Segoe UI,system-ui,sans-serif" ${x2}>${t}</text>`;
+/* painted-paper blotches, rendered once as an image so animation stays cheap */
+const TEX=URL.createObjectURL(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><filter id="b" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".0045 .008" numOctaves="4" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 .36  0 0 0 0 .30  0 0 0 0 .52  2.2 0 0 0 -1.0"/></filter><rect width="1600" height="900" filter="url(#b)"/></svg>`],{type:'image/svg+xml'}));
+const MARK='font-family="Segoe Print,Bradley Hand,Marker Felt,Comic Sans MS,cursive"';
+
+/* ───────────── stick figures ───────────── */
+const OL='#33294a';
+const dk=(h,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*f).toString(16).padStart(2,'0')).join('');
+function figure(o){
+  const sk=o.skin||'#e9b894',skd=dk(sk,.84),top=o.top||'#bcd7ee',pants=o.pants||'#3d4a66',shoe=o.shoe||'#2f2a3c',sc=o.scale||2,pose=o.pose||'stand';
+  const hairc=o.hairc||'#3e2f2a',longSl=!!o.coat,sleeve=o.coat?'#f7f8fc':top;
+  const L=(len,w,c)=>`<line x1="0" y1="0" x2="0" y2="${len}" stroke="${OL}" stroke-width="${w+4.4}" stroke-linecap="round"/><line x1="0" y1="0" x2="0" y2="${len}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+  const props=s=>s!=='r'?'':(o.pointer?`<line x1="0" y1="26" x2="0" y2="112" stroke="${OL}" stroke-width="6" stroke-linecap="round"/><line x1="0" y1="26" x2="0" y2="112" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/>`:'')+(o.folder?`<g transform="rotate(-90)"><rect x="-8" y="12" width="32" height="40" rx="3" fill="#f2c15c" stroke="${OL}" stroke-width="2.4"/><rect x="-3" y="8" width="14" height="6" rx="2" fill="#f2c15c" stroke="${OL}" stroke-width="2"/></g>`:'')+(o.clip?`<g transform="translate(0,17)"><rect x="-9" y="0" width="18" height="30" rx="3" fill="#6d6b82" stroke="${OL}" stroke-width="2.4"/><rect x="-6" y="4" width="12" height="23" fill="#fff"/><path d="M-3,9 h6 M-3,14 h6 M-3,19 h4" stroke="#9aa" stroke-width="1.4"/></g>`:'');
+  const arm=s=>{const far=s==='l',sl=far?dk(sleeve,.85):sleeve,hd=far?skd:sk;
+    return `<g transform="translate(0,-46)"><g class="upper ${s}">${L(24,11.5,sl)}<g transform="translate(0,24)"><g class="fore ${s}">${L(22,longSl?10:8.6,longSl?sl:hd)}<circle cx="0" cy="25" r="5.2" fill="${hd}" stroke="${OL}" stroke-width="2.4"/>${props(s)}</g></g></g></g>`};
+  const leg=s=>{const far=s==='l',pc=far?dk(pants,.84):pants,sh=far?dk(shoe,.9):shoe;
+    return `<g class="thigh ${s}">${L(34,15,pc)}<g transform="translate(0,34)"><g class="calf ${s}">${L(31,12.5,pc)}<rect x="-6.5" y="28.5" width="24" height="9.5" rx="4.7" fill="${sh}" stroke="${OL}" stroke-width="2.4"/></g></g></g>`};
+  const torsoP='M-14,-50 Q-17.5,-28 -14.5,-4 L-15.5,12 Q0,16.5 15.5,12 L14.5,-4 Q17.5,-28 14,-50 Q0,-56 -14,-50Z';
+  const coatP='M-15.5,-51 Q-19.5,-20 -17.5,37 Q0,41 17.5,37 Q19.5,-20 15.5,-51 Q0,-57 -15.5,-51Z';
+  let cloth=`<path d="${torsoP}" fill="${top}" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-14,-50 Q-17.5,-28 -14.5,-4 L-6,-4 Q-8,-28 -6,-50Z" fill="#000" opacity=".09"/>`;
+  if(o.coat)cloth+=`<path d="${coatP}" fill="#f7f8fc" stroke="${OL}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-15.5,-51 Q-19.5,-20 -17.5,37 L-9,37 Q-11,-20 -8,-51Z" fill="#8a8fb0" opacity=".16"/><path d="M-1,-55 L9.5,-52 L5.5,5Z" fill="${top}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/><path d="M5.5,5 L6.5,38" fill="none" stroke="${OL}" stroke-width="2.2"/><path d="M-8,-22 h7 v8 h-7z" fill="none" stroke="#9aa0bd" stroke-width="1.6"/>`;
+  const cap=`<path d="M-12.6,-71 Q-14.5,-91 1,-88.5 Q15,-87 12.5,-76 Q7,-82 0,-81 Q-6,-80 -8.5,-72Z" fill="${hairc}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+  let back='',front='';
+  if(o.hair==='short')front=cap;
+  else if(o.hair==='long'){back=`<path d="M-9,-82 Q-23,-64 -18,-26 Q-9,-21 -3,-28 Q-8,-56 -1,-82Z" fill="${hairc}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;front=cap+`<path d="M12.5,-76 Q11,-69 12,-66" fill="none" stroke="${OL}" stroke-width="1.6"/>`}
+  else if(o.hair==='bun'){back=`<circle cx="-11" cy="-85" r="7" fill="${hairc}" stroke="${OL}" stroke-width="2.4"/>`;front=cap}
+  else if(o.hair==='curly'){back=[[-10,-83],[-1,-88],[9,-85],[-14,-74],[-13,-63]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="7.4" fill="${hairc}" stroke="${OL}" stroke-width="2.4"/>`).join('');front=`<path d="M-9,-80 Q0,-86 11,-79 Q4,-81 -3,-77Z" fill="${hairc}"/>`}
+  else if(o.hair==='bald')front=`<path d="M-12,-75 Q-14.5,-62 -7.5,-56.5 L-3,-60 Q-7.5,-66 -6.5,-77Z" fill="${hairc}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  const face=`<ellipse cx="-2.5" cy="-67.5" rx="2.7" ry="4.2" fill="${skd}" stroke="${OL}" stroke-width="2"/>`+
+    `<ellipse cx="6.8" cy="-72" rx="1.7" ry="2.3" fill="${OL}"/><path class="l" d="M3,-76.6 q4.2,-2.8 8.4,${o.worry?'-3.6':'-.4'}" stroke="${OL}" stroke-width="1.9"/>`+
+    `<path class="l" d="M11.3,-71 q3.2,3.6 -.6,5.6" stroke="${OL}" stroke-width="1.7"/><path class="l" d="M5.5,-61.8 q3.2,${o.worry?'-1.2':'1.8'} 6.2,-.2" stroke="${OL}" stroke-width="1.7"/>`+
+    (o.must?`<path d="M4.6,-65.6 q4.8,-2.8 9.4,0 q-4.8,3.6 -9.4,0Z" fill="${o.must}" stroke="${OL}" stroke-width="1.6" stroke-linejoin="round"/>`:'')+
+    (o.glasses?`<circle cx="7" cy="-72" r="5" fill="#fff" fill-opacity=".35" stroke="${OL}" stroke-width="1.7"/><path d="M2,-72.5 L-9.5,-73.5" stroke="${OL}" stroke-width="1.7" fill="none"/>`:'');
+  const blur=o.blur?`<g class="pulse-blur"><path d="M18,-82 q6,3 0,6 M21.5,-79 q6,3 0,6" stroke="#6b58a8" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`:'';
+  return `<g class="fig ${pose}" id="${o.id}" style="transform:translate(${o.x}px,${o.y}px) scale(${sc})" data-sc="${sc}">
+   <g style="transform:scaleX(${o.flip?-1:1})"><ellipse class="shd" cx="4" cy="71" rx="31" ry="6.5" fill="${OL}" opacity=".2"/><g class="rot"><g class="bob">
+    ${arm('l')}${leg('l')}
+    <rect x="-4.6" y="-63" width="9.2" height="13" rx="3" fill="${skd}" stroke="${OL}" stroke-width="2.2"/>${cloth}
+    ${leg('r')}
+    <g class="head">${back}<ellipse cx="0" cy="-70" rx="11.6" ry="13.6" fill="${sk}" stroke="${OL}" stroke-width="2.6"/>${front}${face}${blur}</g>
+    ${arm('r')}
+   </g></g></g></g>`;
+}
+const PT={skin:'#eebb98',top:'#b9d3ea',pants:'#3f4a6b',hair:'bald',hairc:'#b8b6c6',must:'#c9c7d3',worry:1};
+const DOC={coat:1,skin:'#d9a784',top:'#5f8567',pants:'#38333f',hair:'long',hairc:'#7a6858',clip:1};
+const TECH={skin:'#b97a56',top:'#4f9a8c',pants:'#3b6f68',hair:'bun',hairc:'#2c2230'};
+const RADT={skin:'#e2b48f',top:'#5b82b8',pants:'#43598a',hair:'short',hairc:'#3a2c26'};
+const ATT={coat:1,skin:'#e0b08c',top:'#6a6a90',pants:'#2f2c3d',hair:'short',hairc:'#b8b6c6',glasses:1,pointer:1};
+const RES=[{skin:'#8d5a3b',top:'#8f84cf',pants:'#3a3a5a',hair:'curly',hairc:'#241a16'},{skin:'#f0c8a8',top:'#e79db8',pants:'#3a3a5a',hair:'long',hairc:'#a8754a'},{skin:'#c68a62',top:'#7fc2a6',pants:'#3a3a5a',hair:'short',hairc:'#1f1a1a',glasses:1},{skin:'#e6b48c',top:'#e8cd82',pants:'#3a3a5a',hair:'bun',hairc:'#5a3a26'}];
+const setFig=(id,x,y,pose,flip)=>{const e=document.getElementById(id);if(!e)return;e.style.transform=`translate(${x}px,${y}px) scale(${e.dataset.sc})`;if(pose!==undefined)e.setAttribute('class','fig '+pose);if(flip!==undefined)e.firstElementChild.style.transform=`scaleX(${flip?-1:1})`;};
+
+/* ───────────── room parts ───────────── */
+const floorLines=(y,c='rgba(0,0,0,.09)')=>{let s='';for(let i=-6;i<=22;i++){const xb=i*100;s+=`<line x1="${xb}" y1="900" x2="${800+(xb-800)*.45}" y2="${y}" stroke="${c}" stroke-width="2"/>`}[0,1,2].forEach(k=>{const yy=y+(900-y)*[.18,.45,.8][k];s+=`<line x1="0" y1="${yy}" x2="1600" y2="${yy}" stroke="${c}" stroke-width="2"/>`});return s};
+const lightPanel=(x,w=480)=>`${R(x,0,w,26,'#fff',4)}<path d="M${x},26 L${x+w},26 L${x+w+120},420 L${x-120},420Z" fill="url(#gLight)" opacity=".28"/>`;
+const clock=(x,y)=>`<g><circle cx="${x}" cy="${y}" r="48" fill="#fff" stroke="#9aa5ab" stroke-width="7"/>${[...Array(12)].map((_,i)=>`<line x1="${x}" y1="${y-40}" x2="${x}" y2="${y-34}" stroke="#444" stroke-width="3" transform="rotate(${i*30} ${x} ${y})"/>`).join('')}<line x1="${x}" y1="${y}" x2="${x}" y2="${y-26}" stroke="#222" stroke-width="5" stroke-linecap="round" transform="rotate(300 ${x} ${y})"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y-36}" stroke="#222" stroke-width="3" stroke-linecap="round" transform="rotate(60 ${x} ${y})"/><circle cx="${x}" cy="${y}" r="4" fill="#c00"/></g>`;
+const wheel=(x,y,r=22)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#2b2f33"/><circle cx="${x}" cy="${y}" r="${r*.45}" fill="#9aa3a9"/>`;
+const whiteboard=(x,y,w,h)=>`<g>${R(x-10,y-10,w+20,h+20,'url(#gMetal)',8)}${R(x,y,w,h,'#fff',3)}${R(x,y,w,h*.35,'#fff',3,'opacity=".6"')}${R(x-10,y+h+10,w+20,14,'url(#gMetal)',4)}</g>`;
+const monitorSvg=(x,y,w,h,clip='clipEcg')=>{const bx=x+16,by=y+16,bw=w-32,bh=h-32;let beat='';for(let i=0;i<8;i++){const o=i*100;beat+=`l20,0 l5,-6 l5,6 l10,0 l4,6 l4,-50 l4,72 l5,-28 l14,0 l8,-12 l8,12 l11,0 `}
+ return `<g><path d="M${x+w+10},${y+h/2} h70 v-60" stroke="#8d969c" stroke-width="12" fill="none"/>${R(x,y,w,h,'url(#gDark)',18)}${R(bx,by,bw,bh,'url(#gScreen)',8)}
+ <clipPath id="${clip}"><rect x="${bx+6}" y="${by+6}" width="${bw*.55}" height="${bh*.45}"/></clipPath>
+ <g clip-path="url(#${clip})"><g class="ecg"><path d="M${bx},${by+bh*.3} ${beat}" stroke="#4cf29a" stroke-width="3" fill="none" stroke-linejoin="round"/></g></g>
+ ${T(bx+bw*.68,by+bh*.28,'62',bh*.2,'#4cf29a','start',700)}${T(bx+bw*.68,by+bh*.4,'HR',bh*.07,'#4cf29a','start')}
+ ${T(bx+16,by+bh*.72,'176/94',bh*.2,'#fff','start',700)}${T(bx+16,by+bh*.86,'NIBP mmHg',bh*.07,'#bbb','start')}
+ ${T(bx+bw*.68,by+bh*.72,'94',bh*.2,'#5ad8ff','start',700)}${T(bx+bw*.68,by+bh*.86,'SpO₂ %',bh*.07,'#5ad8ff','start')}
+ <circle cx="${x+w-26}" cy="${y+h-12}" r="4" fill="#4cf29a" class="blink"/></g>`};
+
+/* ───────────── rooms ───────────── */
+const ROOMS=[
+{id:'er',name:'Emergency Department',blurb:'Bay 4. Hear the story and see how he presented.',next:'Hospital room',
+ patient:{stand:[640,655],fin:[900,553,'sit'],flip:false,cls:'blur'},
+ draw(){return {bg:`
+  ${R(0,0,1600,720,'url(#gWallER)')}${R(0,520,1600,200,'#8fc9c0')}${R(0,512,1600,12,'#effaf8')}
+  ${lightPanel(560)}${clock(800,125)}
+  <g>${R(690,190,220,58,'#1b6f66',10)}${T(800,229,'ER · BAY 4',28,'#fff')}</g>
+  ${R(0,720,1600,180,'url(#gFloor)')}${floorLines(720)}
+  ${whiteboard(120,240,310,210)}
+  ${T(150,285,'BAY 4',26,'#1b6f66','start',700,MARK)}${T(150,325,'55 M · blurry vision L eye',20,'#33414a','start',500,MARK)}${T(150,360,'BP 170/90   L pupil 1mm',20,'#c62828','start',500,MARK)}${T(150,395,'IOP 22–23   vision ok @24h',20,'#33414a','start',500,MARK)}
+  <g><line x1="470" y1="300" x2="470" y2="780" stroke="url(#gMetal)" stroke-width="10"/><path d="M430,310 h80" stroke="#8d969c" stroke-width="8"/>${R(445,320,50,86,'#e3f4fb',14,'stroke="#9bc6d8" stroke-width="3"')}${R(455,360,30,40,'#bfe3f3',8)}<path d="M470,406 q-10,60 30,150" stroke="#cfe9f3" stroke-width="3" fill="none"/>${wheel(440,775,16)}${wheel(500,775,16)}</g>
+  <g>${R(500,690,440,22,'url(#gMetal)',6)}${R(560,712,12,60,'#8d969c')}${R(870,712,12,60,'#8d969c')}${wheel(566,782,20)}${wheel(876,782,20)}
+   ${R(500,600,470,26,'url(#gMetal)',10)}${R(490,560,490,50,'url(#gMatt)',24,'stroke="#b5c4cc" stroke-width="3"')}${R(500,566,120,16,'#fff',8,'opacity=".7"')}${R(960,590,18,100,'#aeb6bc',6)}</g>
+  <g>${R(1480,60,120,720,'url(#gCurt)',0)}${[...Array(8)].map((_,i)=>`<line x1="${1496+i*14}" y1="70" x2="${1496+i*14}" y2="780" stroke="#3f7fa0" stroke-width="3" opacity=".5"/>`).join('')}${R(1470,50,140,16,'#8d969c',6)}</g>
+  ${monitorSvg(1130,200,310,225)}`,
+  fg:''};},
+ actors:o=>figure({...DOC,id:'doc',x:1090,y:655,flip:1,pose:'stand hold talk'}),
+ hs:[
+  {id:'patient',x:905,y:380,label:'Patient',lp:'t',say:['p','Doc, my left eye keeps going blurry…'],c:'patient'},
+  {id:'ankle',x:968,y:612,label:'Ankles',lp:'r',say:['d','Let me look at those ankles.'],c:'ankle'},
+  {id:'board',x:275,y:462,label:'Whiteboard',lp:'b',say:['d','Urgent care sent him over.'],c:'board'},
+  {id:'monitor',x:1285,y:320,label:'Monitor',lp:'t',say:['d','BP 176/94. That is high.'],c:'vitals'}
+ ]},
+{id:'ward',name:'Hospital Room',blurb:'Admitted for observation. Time for the history and a full exam.',next:'Laboratory',
+ patient:{stand:[360,655],fin:[760,573,'lie'],flip:false,cls:'blur'},
+ draw(){return {bg:`
+  ${R(0,0,1600,720,'url(#gWallW)')}${R(0,560,1600,160,'#d8c3a2')}${R(0,552,1600,12,'#f7efe2')}
+  ${R(0,720,1600,180,'url(#gFloorW)')}${floorLines(720,'rgba(0,0,0,.12)')}
+  <g>${R(70,110,380,350,'#f4f1ea',10)}${R(88,128,344,314,'url(#gSky)',4)}<circle cx="360" cy="200" r="60" fill="url(#gGlow)"/>${[...Array(9)].map((_,i)=>`<rect x="88" y="${128+i*22}" width="344" height="12" fill="#fff" opacity=".75"/>`).join('')}<line x1="260" y1="128" x2="260" y2="442" stroke="#f4f1ea" stroke-width="8"/></g>
+  ${clock(1000,120)}
+  <g>${R(460,390,40,330,'url(#gWood)',10)}${R(470,570,600,24,'#6e6a68',8)}${R(486,584,600,52,'url(#gMatt)',24,'stroke="#b5c4cc" stroke-width="3"')}${R(490,640,590,20,'#4e5156')}${R(500,660,14,90,'#4e5156')}${R(1060,660,14,90,'#4e5156')}${wheel(507,765,16)}${wheel(1067,765,16)}${R(500,552,130,36,'#fff',16,'stroke="#d5dde2" stroke-width="2"')}${R(1076,540,30,200,'url(#gWood)',8)}</g>
+  <g transform="translate(-760,0)"><line x1="1160" y1="260" x2="1160" y2="770" stroke="url(#gMetal)" stroke-width="9"/><path d="M1120,270 h80" stroke="#8d969c" stroke-width="8"/>${R(1136,282,48,84,'#e3f4fb',14,'stroke="#9bc6d8" stroke-width="3"')}${wheel(1128,772,15)}${wheel(1192,772,15)}</g>
+  <g>${R(1240,520,260,22,'url(#gWood)',6)}${R(1255,542,16,200,'#7d5732')}${R(1470,542,16,200,'#7d5732')}${R(1250,640,240,14,'#7d5732')}
+   <g class="chartobj">${R(1010,560,0,0,'none')}</g></g>
+  <!-- chart at bed foot -->
+  <g transform="translate(1106,300) rotate(4)">${R(0,0,150,200,'#d2a56b',10)}${R(12,28,126,162,'#fffdf5',4)}${R(46,8,58,30,'url(#gMetal)',6)}${[...Array(6)].map((_,i)=>`<line x1="24" y1="${58+i*20}" x2="${i%2?100:124}" y2="${58+i*20}" stroke="#7b8590" stroke-width="3"/>`).join('')}${T(75,70,'HISTORY',14,'#a0402a','middle',700)}</g>
+  <!-- tools on table -->
+  <g><path d="M1290,512 q14,-26 36,-26 q22,0 28,22" stroke="#455a64" stroke-width="5" fill="none"/><circle cx="1290" cy="515" r="9" fill="#90a4ae"/><circle cx="1354" cy="512" r="9" fill="#90a4ae"/><circle cx="1322" cy="500" r="22" fill="url(#gMetal)" stroke="#78909c" stroke-width="3"/>
+   ${R(1390,498,92,14,'#1b6f66',7)}${R(1476,500,12,10,'#ffd54f',3)}
+   <g transform="translate(1370,468) rotate(-18)">${R(0,0,12,52,'#455a64',5)}<path d="M-6,-8 q6,-16 24,-6 l4,12 l-30,8z" fill="#cfd8dc" stroke="#90a4ae" stroke-width="2"/></g></g>`,
+  fg:`<g>${R(690,560,396,92,'#9ccbe3',30,'stroke="#6fa6c2" stroke-width="3"')}<path d="M690,586 h396" stroke="#fff" stroke-width="5" opacity=".5"/><path d="M830,570 q10,40 0,80" stroke="#6fa6c2" stroke-width="3" fill="none"/></g>`};},
+ actors:o=>figure({...DOC,id:'doc',x:1140,y:655,flip:1,pose:'stand hold'}),
+ hs:[
+  {id:'chart',x:1180,y:395,label:'Bedside chart',lp:'t',say:['d','Let me review his history.'],c:'history'},
+  {id:'steth',x:1322,y:470,label:'Stethoscope',lp:'l',say:['d','General examination first.'],c:'steth'},
+  {id:'light',x:1436,y:465,label:'Penlight',lp:'r',say:['d','Look at my light. Follow my finger.'],c:'light'},
+  {id:'hammer',x:1392,y:455,label:'Reflex hammer',lp:'b',say:['d','Now strength, reflexes, balance.'],c:'hammer'}
+ ]},
+{id:'lab',name:'Laboratory',blurb:'Blood is drawn and the analyzers hum.',next:'Radiology',
+ patient:{stand:[110,655],fin:[245,718,'sit armup'],flip:false,cls:''},
+ draw(){return {bg:`
+  ${R(0,0,1600,720,'url(#gWallL)')}${[...Array(40)].map((_,i)=>`<line x1="${i*40}" y1="0" x2="${i*40}" y2="560" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}${[...Array(14)].map((_,i)=>`<line x1="0" y1="${i*40}" x2="1600" y2="${i*40}" stroke="#fff" stroke-width="2" opacity=".6"/>`).join('')}
+  ${lightPanel(500,560)}${R(0,720,1600,180,'url(#gFloor)')}${floorLines(720)}
+  <g>${R(540,560,1080,30,'#5c6b73',6)}${R(550,590,1050,150,'#e9eef0',4)}${[0,1,2,3,4,5].map(i=>R(560+i*170,600,160,130,'#dbe3e6',6,'stroke="#b8c4ca" stroke-width="2"')+R(620+i*170,640,40,8,'#8d969c',4)).join('')}</g>
+  <!-- tube rack -->
+  <g>${R(610,500,170,60,'#37474f',8)}${['#e53935','#fdd835','#8e24aa','#1e88e5','#43a047'].map((c,i)=>R(626+i*30,442,20,100,'#e8f1f5',8,'stroke="#9ab" stroke-width="2"')+R(626+i*30,442,20,22,c,6)+R(628+i*30,490,16,48,'#b71c1c',4,'opacity=".7"')).join('')}</g>
+  <!-- analyzer -->
+  <g>${R(830,330,270,230,'url(#gMetal)',14,'stroke="#9aa5ab" stroke-width="3"')}${R(850,350,150,110,'url(#gScreen)',8)}${T(925,395,'CHEM',24,'#4cf29a')}${T(925,430,'running…',17,'#4cf29a','middle',500,'class="blink"')}${R(1015,350,70,20,'#cfd8dc',4)}<circle cx="1050" cy="420" r="22" fill="#455a64"/><circle cx="1050" cy="420" r="10" fill="#cfd8dc"/>${R(850,480,230,50,'#455a64',6)}${[0,1,2,3].map(i=>`<circle cx="${880+i*50}" cy="505" r="10" fill="${['#4cf29a','#4cf29a','#ffd54f','#4cf29a'][i]}" class="blink" style="animation-delay:${i*.3}s"/>`).join('')}</g>
+  <!-- centrifuge -->
+  <g><ellipse cx="1210" cy="540" rx="90" ry="22" fill="#78909c"/>${R(1120,470,180,72,'url(#gMetal)',20,'stroke="#9aa5ab" stroke-width="3"')}<ellipse cx="1210" cy="472" rx="90" ry="26" fill="#cfd8dc" stroke="#9aa5ab" stroke-width="3"/><ellipse cx="1210" cy="472" rx="40" ry="10" fill="#37474f"/><circle cx="1280" cy="510" r="7" fill="#e53935" class="blink"/></g>
+  <!-- results printout poster -->
+  <g transform="translate(1330,170) rotate(-2)">${R(0,0,230,290,'#fffdf5',4)}${R(80,-12,70,26,'url(#gMetal)',6)}${T(115,42,'LAB REPORT',20,'#a0402a','middle',700)}${[...Array(9)].map((_,i)=>`<line x1="20" y1="${68+i*24}" x2="${i%3==1?150:200}" y2="${68+i*24}" stroke="#9aa5ab" stroke-width="3"/>`).join('')}<circle cx="190" cy="115" r="12" fill="none" stroke="#c62828" stroke-width="3"/><circle cx="170" cy="187" r="12" fill="none" stroke="#c62828" stroke-width="3"/></g>
+  <!-- chair -->
+  <g>${R(90,566,40,160,'#4e6e8e',14)}${R(130,722,200,30,'#4e6e8e',12)}${R(210,752,16,36,'#6e7a82')}${R(160,780,120,10,'#6e7a82',4)}${R(300,640,110,16,'#4e6e8e',8)}${R(340,656,14,70,'#6e7a82')}</g>`,
+  fg:''};},
+ actors:o=>figure({...TECH,id:'doc',x:470,y:655,flip:1,pose:'stand hold'}),
+ hs:[
+  {id:'tubes',x:700,y:420,label:'Tubes · CBC & coag',lp:'t',say:['d','Filling the tubes now.'],c:'heme'},
+  {id:'analyzer',x:965,y:305,label:'Chemistry analyzer',lp:'t',say:['d','Chemistry panel is running.'],c:'chem'},
+  {id:'report',x:1445,y:250,label:'Lab report',lp:'t',say:['d','Other results are posted.'],c:'report'}
+ ]},
+{id:'rad',name:'Radiology',blurb:'Heart, head and chest: imaging tells the next chapter.',next:'Discharge',
+ patient:{stand:[880,655],fin:[720,607,'lie'],flip:false,cls:''},
+ draw(){return {bg:`
+  ${R(0,0,1600,720,'url(#gWallR)')}${R(0,0,1600,720,'#3a6ea5',0,'opacity=".08"')}${R(0,720,1600,180,'url(#gFloorD)')}${floorLines(720,'rgba(255,255,255,.05)')}
+  <g>${[...Array(5)].map((_,i)=>R(60+i*320,20,200,10,'#9fd0ff',4,'opacity=".7"')).join('')}</g>
+  <g>${R(420,620,640,24,'url(#gMetal)',8)}${R(700,644,40,100,'#78909c')}${R(640,744,160,20,'#455a64',8)}</g>
+  <!-- echo cart -->
+  <g>${R(1080,330,230,200,'url(#gDark)',14)}${R(1096,346,198,150,'#021015',8)}
+    <path class="heart" d="M1195,455 c-40,-30 -50,-60 -22,-70 c14,-4 22,6 22,14 c0,-8 8,-18 22,-14 c28,10 18,40 -22,70z" fill="#e53935"/>${T(1195,485,'EF 55%',17,'#4cf29a')}
+    ${R(1090,530,210,34,'#2b2f33',8)}${R(1180,564,30,130,'#59626a')}${R(1110,694,170,16,'#2b2f33',8)}${wheel(1120,730,18)}${wheel(1270,730,18)}
+    <path d="M1310,520 q60,20 40,100" stroke="#2b2f33" stroke-width="7" fill="none"/>${R(1334,614,32,48,'#cfd8dc',10)}</g>
+  <!-- MRI -->
+  <g><circle cx="1480" cy="480" r="195" fill="url(#gMetal)" stroke="#8d969c" stroke-width="5"/><circle cx="1480" cy="480" r="135" fill="url(#gBore)" stroke="#1c2a3a" stroke-width="12"/><circle cx="1480" cy="480" r="95" fill="none" stroke="#2c4a6a" stroke-width="3" opacity=".6"/>${T(1480,330,'MRI 3T',24,'#4a5a68','middle',700)}${R(1290,590,200,26,'#d6dde1',10)}</g>
+  <g class="dust">${[0,1,2].map(i=>`<circle cx="${1380+i*70}" cy="${470+i*10}" r="3" fill="#9fd0ff" opacity=".7"/>`).join('')}</g>`,
+  fg:`<g>${R(360,300,300,370,'url(#gMetal)',40,'stroke="#8d969c" stroke-width="5"')}${R(380,320,260,40,'#cfd8dc',20)}${R(440,400,140,80,'url(#gScreen)',10)}${T(510,450,'CT',34,'#4cf29a')}<circle cx="410" cy="560" r="10" fill="#4cf29a" class="blink"/>${R(540,610,20,12,'#9fd0ff',3)}</g>`};},
+ actors:o=>figure({...RADT,id:'doc',x:960,y:655,flip:1,pose:'stand'}),
+ hs:[
+  {id:'ct',x:510,y:285,label:'CT scanner',lp:'t',say:['d','CT of the head and neck, with angiography.'],c:'ct'},
+  {id:'echo',x:1195,y:300,label:'Echo cart',lp:'t',say:['d','Echo with a bubble study.'],c:'echo'},
+  {id:'mri',x:1480,y:480,label:'MRI',lp:'b',say:['d','Now the MRI with contrast.'],c:'mri'}
+ ]},
+{id:'dis',name:'Discharge Desk',blurb:'The picture comes together. Discuss the diagnosis and next steps.',next:'Resident class',
+ patient:{stand:[560,655],fin:[560,655,'stand hold'],flip:false,cls:'folder'},
+ draw(){return {bg:`
+  ${R(0,0,1600,720,'url(#gWallD)')}${R(0,500,1600,220,'#e8c791')}${R(0,492,1600,12,'#fff6e3')}${lightPanel(500,600)}
+  ${R(0,720,1600,180,'url(#gFloorW)')}${floorLines(720,'rgba(0,0,0,.12)')}
+  <!-- exit door -->
+  <g>${R(1400,210,200,520,'#8c6a46',6)}${R(1420,230,160,480,'url(#gWood)',4)}<circle cx="1440" cy="480" r="9" fill="#e0c24a"/>${R(1430,150,140,44,'#1b8a3a',8)}${T(1500,184,'EXIT',30,'#fff','middle',800)}</g>
+  <!-- calendar -->
+  <g transform="translate(300,170) rotate(-2)">${R(0,0,200,230,'#fff',8)}${R(0,0,200,50,'#c62828',8)}${T(100,35,'IN 3 MONTHS',20,'#fff','middle',700)}${[...Array(5)].map((_,r)=>[...Array(5)].map((_,c)=>`<rect x="${14+c*34}" y="${66+r*30}" width="26" height="22" rx="4" fill="${r==2&&c==3?'#c62828':'#eceff1'}"/>`).join('')).join('')}</g>
+  <!-- plant -->
+  <g>${R(150,640,90,100,'#a1664a',10)}<path d="M195,640 q-60,-90 -30,-200 M195,640 q10,-130 60,-190 M195,640 q70,-60 110,-110" stroke="#3f8b4b" stroke-width="18" fill="none" stroke-linecap="round"/></g>
+  <!-- desk -->
+  <g>${R(830,520,160,14,'#2b2f33',4)}${R(900,534,12,40,'#59626a')}${R(800,380,220,150,'url(#gDark)',12)}${R(814,394,192,122,'url(#gScreen)',6)}${T(910,440,'DX',22,'#4cf29a','middle',700)}${T(910,478,'Posterior fossa mass',16,'#cfe','middle',600)}</g>`,
+  fg:`<g>${R(700,560,700,32,'url(#gWood)',8)}${R(710,592,680,160,'#9b7447',4)}${R(730,612,300,120,'#8a6540',6,'stroke="#6b4c2c" stroke-width="3"')}${R(1060,612,300,120,'#8a6540',6,'stroke="#6b4c2c" stroke-width="3"')}${R(1100,540,120,22,'#f2b84b',4)}${R(1110,520,100,24,'#f9cf7a',4)}${T(1160,536,'PLAN',14,'#6b4c2c','middle',800)}</g>`};},
+ actors:o=>figure({...DOC,clip:0,id:'doc',x:1270,y:500,flip:1,pose:'stand talk'}),
+ hs:[
+  {id:'pc',x:910,y:360,label:'Final diagnosis',lp:'t',say:['d','The MRI explains a lot.'],c:'dx'},
+  {id:'folder',x:1160,y:500,label:'Discharge plan',lp:'t',say:['d','Here is what happens next.'],c:'plan'},
+  {id:'cal',x:400,y:150,label:'Follow-up timeline',lp:'t',say:['d','We will see you again in 3 months.'],c:'timeline'}
+ ]},
+{id:'class',name:'Resident Class',blurb:'The attending turns the case into a lesson: approach to vision loss.',next:null,
+ patient:null,
+ draw(){
+  const notes=[['1','4 questions that','localize','#EADDFF','q4'],['2','Visual pathway','localizer','#E8DEF8','path'],['3','Transient monocular','vision loss','#FFD8E4','ddx'],['4','Bedside exam','checklist','#FFF3B0','exam'],['5','Do not miss','time-critical','#F9DEDC','red'],['6','Match the work-up','to the lesion','#C8E6C9','work'],['7','Questions for','the room','#FFE0B2','ques'],['8','Does the mass','explain it?','#B3E5FC','syn'],['9','Take-home','points','#D1C4E9','take']];
+  const nt=notes.map((n,i)=>{const x=300+(i%3)*345,y=100+Math.floor(i/3)*125;return `<g transform="translate(${x},${y}) rotate(${[-1.5,1,-.8,1.2,-1,1.5,-.6,.9,-1.2][i]})">${R(0,0,320,102,n[3],4)}${R(120,-8,80,16,'rgba(255,255,255,.55)',3)}${T(18,46,n[1],23,'#33333a','start',700,MARK)}${T(18,78,n[2],23,'#33333a','start',700,MARK)}</g>`}).join('');
+  return {bg:`
+  ${R(0,0,1600,720,'url(#gWallC)')}${R(0,560,1600,160,'#8f7a5a')}${R(0,552,1600,12,'#d9c9a3')}
+  ${R(0,720,1600,180,'url(#gFloorW)')}${floorLines(720,'rgba(0,0,0,.14)')}${lightPanel(300,1000)}
+  ${whiteboard(270,70,1050,395)}${nt}
+  <g>${R(1380,120,150,220,'#fff',6)}${T(1455,170,'A  B  C',28,'#bbb')}${T(1455,230,'view',20,'#8aa')}${R(1370,110,170,14,'url(#gMetal)',4)}</g>
+  <g>${R(1400,360,120,18,'url(#gMetal)',6)}</g>`,
+  fg:`<g>${[0,1,2,3].map(i=>`${R(360+i*270,740,220,24,'url(#gWood)',6)}${R(380+i*270,764,12,80,'#6e4d2b')}${R(570+i*270-10,764,12,80,'#6e4d2b')}`).join('')}</g>`};},
+ actors:o=>figure({...ATT,id:'att',x:140,y:655,pose:'stand point talk'})+
+   [0,1,2,3].map(i=>figure({...RES[i],id:'res'+i,x:430+i*270,y:722,pose:'sit',flip:0})).join(''),
+ hs:[]}
+];
+/* class hotspots sit on the sticky notes */
+ROOMS[5].hs=['q4','path','ddx','exam','red','work','ques','syn','take'].map((c,i)=>({id:c,x:300+(i%3)*345+296,y:100+Math.floor(i/3)*125+4,label:'',lp:'t',nolabel:1,c,say:null}));
+
+/* ───────────── content ───────────── */
+const ch=a=>`<div class="chips">${a.map(x=>`<span class="chip ${x[1]||''}">${x[0]||x}</span>`).join('')}</div>`;
+const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const stat=(l,v,s,c='')=>`<div class="card ${c}"><div class="lbl">${l}</div><div class="mid">${v}</div><div class="lbl">${s||''}</div></div>`;
+const brain=(contrast)=>`<svg viewBox="0 0 300 300" style="width:100%;max-width:300px;background:#000;border-radius:12px"><path d="M60,150 C40,60 150,20 230,50 C280,70 285,150 250,190 C230,215 150,215 60,150Z" fill="#8f98a6" stroke="#cfd6df" stroke-width="2"/><path d="M95,120 q40,-40 110,-10 M85,150 q70,-40 150,0" fill="none" stroke="#6c7482" stroke-width="3"/><ellipse cx="205" cy="212" rx="58" ry="38" fill="#6f7886" stroke="#cfd6df" stroke-width="2"/>${[0,1,2,3].map(i=>`<path d="M${160+i*3},${200+i*10} q45,-12 90,0" fill="none" stroke="#4d5460" stroke-width="2"/>`).join('')}<path d="M138,170 L170,170 L178,270 L146,270Z" fill="#7b8492" stroke="#cfd6df" stroke-width="2"/><ellipse cx="186" cy="200" rx="9" ry="14" fill="#10141a"/><path d="M175,278 h80" stroke="#ffd54f" stroke-width="3" stroke-dasharray="6 5"/><text x="215" y="296" fill="#ffd54f" font-size="11" text-anchor="middle">foramen magnum</text>
+ <clipPath id="mc${contrast?1:0}"><circle cx="214" cy="244" r="28"/></clipPath>
+ <circle cx="214" cy="244" r="28" fill="${contrast?'#2a2f38':'#b9bfca'}" stroke="#ff9e40" stroke-width="3" ${contrast?'':'stroke-dasharray="5 4"'}/>${contrast?`<g clip-path="url(#mc1)"><rect x="180" y="214" width="70" height="30" fill="#ffffff"/></g><circle cx="214" cy="244" r="28" fill="none" stroke="#ff9e40" stroke-width="3"/>`:''}
+ <text x="12" y="20" fill="#9fd0ff" font-size="13">Sagittal schematic · ${contrast?'T1 + contrast':'T1'}</text><text x="12" y="290" fill="#8a94a3" font-size="10">illustration, not patient image</text></svg>`;
+const PATH=[['Eye','Cornea, lens, angle, retina','Monocular blurring or loss'],['Optic nerve','Neuritis, ischaemia, swelling','Monocular loss, RAPD, colour desaturation'],['Chiasm','Pituitary or suprasellar mass','Bitemporal hemianopia'],['Optic tract','Rare, compressive lesions','Incongruous homonymous hemianopia'],['Radiations','Temporal or parietal lobe','Superior (temporal) or inferior (parietal) quadrantanopia'],['Occipital cortex','Stroke, PCA territory','Congruous homonymous hemianopia, macular sparing']];
+const CONTENT={
+patient:()=>({title:'Chief complaint and HPI',kicker:'Case · Presentation',tabs:[
+ {t:'Chief complaint',h:`<div class="grid g2"><div class="card pc"><div class="big">55 / M</div><div class="mid" style="margin-top:10px;font-size:28px">Blurring of vision</div>${ch([['Left eye','p'],['Episodic','p'],['Transient','p']])}</div><div class="card"><h4>Think first</h4>${ul(['One eye or both?','Sudden or gradual?','Painful or painless?'])}</div></div>`},
+ {t:'Background',h:`<div class="grid g3">${stat('6 months','Episodes','Blurring of vision, left eye','pc')}${stat('2–3 hours','Each episode','Resolves on its own','scc')}${stat('3 weeks ago','Eye exam','Ophthalmologist: no problems found')}</div><div class="card tcc" style="margin-top:12px"><b>A normal eye exam between episodes does not exclude a transient cause.</b></div>`},
+ {t:'Current episode',h:`<div class="grid g2"><div class="card pc"><h4>What he noticed</h4>${ul(['Woke up and noticed blurriness looking at his phone','Could read texts, but had to focus hard','Drove to work and read road signs'])}</div><div class="card"><h4>Denies</h4>${ch(['Recent eye trauma','Eye pain','Veil-like vision loss','Floaters / flashes','Eye redness','Jaw claudication','Facial drooping','Slurred speech','Limb weakness','Limb numbness'].map(x=>[x,'w']))}</div></div>`}]}),
+ankle:()=>({title:'New petechial rash',kicker:'Case · HPI',tabs:null,html:`<div class="grid g2"><div class="card tcc"><div class="mid" style="font-size:28px">Both ankles, left more than right</div>${ul(['After prolonged walking at Six Flags over the weekend','Painless and non-pruritic','Platelets are normal (180)'])}</div><div class="card pc"><h4>Hold that thought</h4><p>Is the rash related to the eye symptoms, or a separate story? We return to this in the discussion.</p></div></div>`}),
+board:()=>({title:'Urgent care, then the ED',kicker:'Case · HPI',html:`<div class="chips"><span class="chip">URGENT CARE</span></div><div class="grid g4">${stat('BP','170/90','mmHg')}${stat('Left pupil','1 mm','non-reactive','tcc')}${stat('Right pupil','3 mm','reactive')}${stat('IOP','22–23','mmHg (normal 10–21)','tcc')}</div><div class="chips" style="margin-top:14px"><span class="chip">EMERGENCY DEPARTMENT</span></div><div class="card okc"><div class="mid" style="font-size:24px">Vision back at baseline, about 24 hours from onset</div></div>`}),
+vitals:()=>({title:'Vital signs',kicker:'Bedside monitor',variant:'monitor',html:`<div class="grid g3"><div class="card"><div class="lbl">Temperature</div><div class="mid">Afebrile</div></div><div class="card"><div class="lbl">Heart rate</div><div class="mid">62</div></div><div class="card"><div class="lbl">Resp rate</div><div class="mid">16</div></div><div class="card"><div class="lbl">Blood pressure</div><div class="mid hi">176/94</div></div><div class="card"><div class="lbl">SpO₂</div><div class="mid">94% RA</div></div><div class="card"><div class="lbl">Note</div>BP is the one clear abnormal vital sign.</div></div>`}),
+history:()=>({title:'Past, family and social history',kicker:'Case · History',html:`<div class="grid g3"><div class="card pc"><h4>Past medical</h4>${ul(['Hypertension, on lisinopril','Right-eye amblyopia','Left-eye injury at age 5; right-eye blur found during that evaluation'])}</div><div class="card scc"><h4>Family</h4>Non-contributory</div><div class="card"><h4>Social</h4>${ul(['No tobacco','No alcohol','No other substances'])}</div></div>`}),
+steth:()=>({title:'General examination',kicker:'Case · Exam',html:`<div class="grid g2">${[['Neck','No JVD, no thyromegaly, no carotid bruit'],['Lungs','Equal air entry, no crackles or wheeze'],['Heart','Regular rhythm, S1-S2 heard, no murmurs'],['Abdomen','Soft, non-tender, non-distended, bowel sounds present'],['Extremities','Peripheral pulses present, no pedal edema']].map((r,i)=>`<div class="card ${i%2?'scc':''}"><h4>${r[0]}</h4>${r[1]}</div>`).join('')}<div class="card pc"><h4>Unremarkable</h4>No cardiac or vascular source found on examination.</div></div>`}),
+light:()=>({title:'Mental status and cranial nerves',kicker:'Case · Neuro exam',tabs:[
+ {t:'Mental status',h:`<div class="card">${ul(['Awake, alert, oriented to time, place and person','Normal attention and concentration','Normal speech and language production and comprehension','Good immediate and remote recall; average fund of knowledge'])}</div>`},
+ {t:'Cranial nerves',h:`<div class="grid g2">${[['Pupils','R 2 mm reactive · L ~1.5 mm reactive',1],['RAPD','Negative',0],['Visual fields, EOM','Intact',0],['Gaze','Bilateral end-gaze horizontal nystagmus',1],['Accommodation','Not assessable: miosis',1],['Fundoscopy','Limited in both eyes by constricted pupils',1],['Temporal region','No palpable cord-like structure',0],['V, VII, VIII, XII, XI','Normal',0]].map(r=>`<div class="card ${r[2]?'tcc':''}"><h4>${r[0]}</h4>${r[1]}</div>`).join('')}</div>`}]}),
+hammer:()=>({title:'Motor, sensory, reflexes and gait',kicker:'Case · Neuro exam',html:`<div class="grid g3">${[['Motor','5/5 in all four limbs, normal bulk and tone, no pronator drift'],['Sensory','Intact: light touch, temperature, vibration, proprioception; no extinction'],['Reflexes','2+ globally; plantars down; no Hoffman’s; no frontal release signs'],['Coordination','No dysmetria or truncal ataxia; Romberg negative'],['Gait and station','Normal stance; narrow-based gait, good cadence and stride']].map(r=>`<div class="card"><span class="chip">Normal</span><h4 style="margin-top:8px">${r[0]}</h4>${r[1]}</div>`).join('')}<div class="card tcc"><h4>Only abnormal</h4><b>Small pupils (miosis) and end-gaze nystagmus</b></div></div>`}),
+heme:()=>({title:'Haematology and coagulation',kicker:'Lab · Tubes',variant:'paper',html:`<table class="lab">${[['Haemoglobin','16.6'],['WBC','7.6'],['Platelets','180'],['INR','1.1'],['PTT','26.5']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><div class="note">Units and reference ranges were not on the source slide.</div>`}),
+chem:()=>({title:'Chemistry and liver panel',kicker:'Lab · Analyzer',variant:'paper',html:`<div class="grid g2"><div><h4>Chemistry</h4><table class="lab">${[['Na','139'],['K','4.1'],['HCO₃','26'],['Anion gap','7'],['Ca','8.5'],['Mg','2.2'],['BUN','14'],['Cr','0.95'],['Glucose','<span class="hi">126</span>']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div><div><h4>Liver</h4><table class="lab">${[['Albumin','3.7'],['Globulin','3.3'],['ALP','51'],['AST','<span class="hi">42</span>'],['ALT','<span class="hi">53</span>'],['Bilirubin','0.8']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div></div><div class="note"><span class="hi">Red</span> = mildly outside typical ranges. Units and ranges not on the source slide; verify against your lab.</div>`}),
+report:()=>({title:'Lipids, inflammation, cardiac and thyroid',kicker:'Lab · Report',variant:'paper',html:`<div class="grid g3"><div><h4>Lipids</h4><table class="lab">${[['Cholesterol','116'],['HDL','36'],['LDL','66'],['TG','68']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div><div><h4>Inflammation</h4><table class="lab"><tr><td>CRP</td><td><span class="hi">1.83</span></td></tr><tr><td>ESR</td><td>8</td></tr></table><div class="note">ESR is low: no support for giant cell arteritis.</div></div><div><h4>Cardiac · thyroid</h4><table class="lab"><tr><td>Troponin</td><td>12</td></tr><tr><td>TSH</td><td>1.32</td></tr></table></div></div><div class="note"><span class="hi">Red</span> = mildly outside typical ranges. Units and ranges not on the source slide.</div>`}),
+ct:()=>({title:'CT and CT angiography',kicker:'Radiology',variant:'film',tabs:[
+ {t:'Brain and neck CTA',h:`<div class="grid g2">${['No acute intracranial abnormality','Mild age-related cerebral atrophy','Normal CTA of the intracranial circulation','No haemodynamically significant carotid stenosis'].map(x=>`<div class="card">✔ ${x}</div>`).join('')}</div>`},
+ {t:'Chest and abdomen',h:`<div class="card"><div class="mid">No acute process</div></div>`}]}),
+echo:()=>({title:'Echocardiogram with bubble study',kicker:'Radiology',variant:'film',html:`<div class="grid g2"><div class="card"><div class="lbl">Ejection fraction</div><div class="big">55%</div><div class="lbl">Normal LV systolic function</div></div><div class="card">${ul(['Mild discrete upper septal hypertrophy','Mildly dilated ascending aorta','Mildly dilated left atrium','Borderline right ventricular enlargement'])}</div></div><div class="note">Bubble result was not recorded on the source slide.</div>`}),
+mri:()=>({title:'MRI brain',kicker:'Radiology',variant:'film',tabs:[
+ {t:'Without contrast',h:`<div class="grid g2"><div>${brain(0)}</div><div class="card"><h4>22 mm posterior fossa mass</h4>Extends into the foramen magnum from the inferior tip of the midline cerebellum.<br><br><b>Considerations:</b> glioma, hemangiopericytoma, ependymoma, metastatic disease.</div></div>`},
+ {t:'With contrast',h:`<div class="grid g2"><div>${brain(1)}</div><div class="card"><h4>Half enhances homogeneously</h4>Only half of the inferior vermian mass enhances; the rest is non-enhancing.<br><br>Favours <b>hemangiopericytoma</b> or <b>metastasis</b>. Ependymoma less likely: fourth ventricle not involved.</div></div>`}]}),
+dx:()=>({title:'Final diagnosis',kicker:'Discharge',variant:'dark',html:`<div class="big" style="font-size:52px">Posterior fossa mass</div><p style="font-size:20px;margin-top:14px">22 mm midline cerebellar mass extending into the foramen magnum.</p>${ch([['Not yet characterised','p']])}`}),
+plan:()=>({title:'Plan and next steps',kicker:'Discharge',html:`<div class="grid g3"><div class="card pc"><h4>Tissue or time</h4>Biopsy is an option, though it is a sensitive spot to biopsy. Alternative: repeat imaging in 3 months.</div><div class="card scc"><h4>Outpatient ophthalmology</h4>Formal eye evaluation as an outpatient.</div><div class="card tcc"><h4>Outpatient neuro-oncology</h4>Specialist evaluation recommended.</div></div>`}),
+timeline:()=>({title:'Follow-up timeline',kicker:'Discharge',html:`<div class="grid g3">${stat('Soon','Ophthalmology','Outpatient eye evaluation','scc')}${stat('Soon','Neuro-oncology','Outpatient evaluation recommended','tcc')}${stat('3 months','Repeat imaging','Or biopsy, a sensitive location','pc')}</div>`}),
+q4:()=>({title:'Four questions that localize',kicker:'Discussion · Step 1',variant:'board',html:`<div class="grid g2"><div class="card pc"><h4>Monocular or binocular?</h4>Cover each eye in turn. Monocular points anterior to the chiasm; binocular points to chiasm or beyond.</div><div class="card scc"><h4>Transient or persistent?</h4>Seconds, minutes, hours or days? Sudden or gradual?</div><div class="card"><h4>Painful or painless?</h4>Pain suggests optic neuritis, angle closure, giant cell arteritis or cornea.</div><div class="card tcc"><h4>What else is happening?</h4>Headache, jaw claudication, focal deficits, flashes, floaters, scalp tenderness.</div></div><div class="note">Our patient: left eye, hours, painless.</div>`}),
+path:()=>({title:'Localize along the visual pathway',kicker:'Discussion · Step 2',variant:'board',html:`<div class="pathbtns">${PATH.map((p,i)=>`<button data-p="${i}" class="${i?'':'on'}">${p[0]}</button>`).join('')}</div><div class="card pc" id="pathOut"></div><div class="note">Monocular means anterior to the chiasm. Binocular means chiasm or beyond (or bilateral anterior disease).</div>`}),
+ddx:()=>({title:'Transient monocular vision loss: the differential',kicker:'Discussion · Step 3',variant:'board',html:`<div class="grid g3">${[['Vascular / embolic','Amaurosis fugax: seconds to minutes, curtain or shade. Carotid, cardiac, retinal artery.',''],['Giant cell arteritis','Age over 50, jaw claudication, scalp tenderness, high ESR / CRP. Steroids urgently.','ecc'],['Raised ICP','Transient visual obscurations: seconds, positional, with papilloedema.',''],['Ocular','Intermittent angle closure (halos, pain), dry eye, media change.','scc'],['Optic neuritis','Uhthoff phenomenon: worse with heat or exercise.',''],['Migraine / vasospasm','Diagnosis of exclusion after the above.','scc']].map(r=>`<div class="card ${r[2]}"><h4>${r[0]}</h4>${r[1]}</div>`).join('')}</div><div class="note">Our patient’s episodes lasted hours, which is atypical for amaurosis fugax.</div>`}),
+exam:()=>({title:'The bedside exam checklist',kicker:'Discussion · Step 4',variant:'board',html:`<div class="grid g4">${[['Visual acuity','Each eye, glasses or pinhole'],['Pupils','Swinging flashlight for RAPD'],['Visual fields','Confrontation, each eye'],['Eye movements','Alignment, nystagmus, diplopia'],['Fundoscopy','Disc swelling, haemorrhage, emboli'],['Eye pressure','Red eye, cloudy cornea, shallow chamber'],['Vascular exam','Temporal arteries, carotid bruit, BP'],['Colour vision','Desaturation suggests optic nerve disease']].map((r,i)=>`<div class="card ${i%3?'':'pc'}"><h4>${r[0]}</h4>${r[1]}</div>`).join('')}</div><div class="note">In our patient fundoscopy was limited by miosis. Options: dilate once angle risk is addressed, slit lamp, OCT.</div>`}),
+red:()=>({title:'Time-critical causes: do not miss',kicker:'Discussion · Step 5',variant:'board',html:[['Giant cell arteritis','Age over 50, jaw claudication, scalp tenderness, high ESR / CRP','Start steroids; do not wait for biopsy'],['Stroke / retinal artery occlusion','Sudden, painless; vascular risk factors','Stroke pathway: vascular imaging, ECG, echo'],['Acute angle closure','Painful red eye, halos, high IOP, fixed mid-dilated pupil','Emergency ophthalmology'],['Raised ICP / mass lesion','Headache, papilloedema, transient obscurations, other deficits','Urgent neuro-imaging']].map(r=>`<div class="card ecc" style="margin-bottom:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><h4>${r[0]}</h4>${r[1]}</div><span class="chip" style="background:var(--err);color:#fff">${r[2]}</span></div>`).join('')}),
+work:()=>({title:'Match the work-up to the localization',kicker:'Discussion · Step 6',variant:'board',html:`<div class="grid g3"><div class="card pc"><h4>Transient monocular</h4><i>Treat like TIA until proven otherwise</i>${ul(['CT / MR angiography of head and neck','ECG, telemetry, echocardiogram','ESR and CRP if age over 50','Dilated fundus exam'])}</div><div class="card scc"><h4>Persistent or binocular</h4><i>Brain or chiasm until proven otherwise</i>${ul(['MRI brain and orbits with contrast','Formal visual fields, OCT','Ophthalmology review','Neuro-ophthalmology if unclear'])}</div><div class="card tcc"><h4>Papilloedema</h4><i>Pressure problem</i>${ul(['MRI and MR venography first','Then lumbar puncture with opening pressure','Visual field monitoring','Treat the cause'])}</div></div>`}),
+ques:()=>({title:'Questions for the room',kicker:'Discussion · Open floor',variant:'board',html:`<div class="grid g2">${['Is this monocular or binocular, and where do you localize it?','Hours-long, painless, left-eye episodes in a hypertensive 55-year-old: what do you do first?','What do small pupils and end-gaze nystagmus add to the picture?','How can a posterior fossa mass cause visual symptoms?','A petechial rash after a long walk with normal platelets: related or separate?','Biopsy or repeat imaging at 3 months: what would you choose?'].map((q,i)=>`<div class="card ${i%2?'scc':'pc'}"><b>${i+1}.</b> ${q}</div>`).join('')}</div>`}),
+syn:()=>({title:'Does the mass explain the vision loss?',kicker:'Discussion · Synthesis',variant:'board',html:`<div class="grid g3"><div class="card pc"><h4>Fits</h4>${ul(['Posterior fossa mass with end-gaze nystagmus','Fundi poorly seen, so papilloedema not excluded','IOP mildly raised at urgent care'])}</div><div class="card ecc"><h4>Does not fit</h4>${ul(['Vision back to baseline, fields intact, no RAPD','Hydrocephalus not described; fourth ventricle not involved','Normal CTA, low ESR'])}</div><div class="card tcc"><h4>Unresolved</h4>${ul(['Cause of small, unequal pupils','Dilated fundus exam and OCT','Significance of the ankle rash'])}</div></div>`}),
+take:()=>({title:'Five points to remember',kicker:'Take-home',variant:'board',html:[['Cover each eye.','Monocular versus binocular is the first and most useful split.'],['Timing matters.','Seconds, minutes and hours point to different causes.'],['Examine the whole pathway.','Acuity, pupils, fields, eye movements, fundi, IOP, temporal arteries.'],['Rule out the big four.','Giant cell arteritis, stroke, angle closure, raised ICP or mass.'],['Normal between episodes is not normal.','Re-examine and escalate imaging if the story does not fit.']].map((r,i)=>`<div class="card ${i%2?'scc':'pc'}" style="margin-bottom:8px"><b>${i+1}. ${r[0]}</b> ${r[1]}</div>`).join('')})
+};
+
+/* ───────────── engine ───────────── */
+const state={room:-1,seen:ROOMS.map(()=>new Set()),done:ROOMS.map(()=>false),busy:false,free:false};
+const scene=$('#scene'),bubbles=$('#bubbles');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function buildSteps(){
+  $('#steps').innerHTML=ROOMS.map((r,i)=>`<button class="step ${i===state.room?'active':''} ${state.done[i]?'done':''}" data-i="${i}" ${(state.free||state.done[i]||i<=state.room)?'':'disabled'}><i>${state.done[i]&&i!==state.room?'✓':i+1}</i>${r.name}</button>`).join('');
+}
+let hudT;function updateHud(){if(state.room<0)return buildSteps();
+  const r=ROOMS[state.room],n=r.hs.length,k=state.seen[state.room].size;
+  if(!$('#hud').dataset.r||$('#hud').dataset.r!==r.id){$('#hud').dataset.r=r.id;$('#hud').classList.remove('compact');clearTimeout(hudT);hudT=setTimeout(()=>$('#hud').classList.add('compact'),6000)}
+  $('#hudT').textContent=r.name;$('#hudP').textContent=r.blurb;$('#hudB').style.width=(k/n*100)+'%';
+  $('#hudS').textContent=k<n?`Tap the glowing spots · ${k} of ${n} explored`:'Everything explored ✓';
+  const ready=k>=n;state.done[state.room]=ready;
+  const nx=$('#next');const last=!r.next;
+  nx.style.display=(last&&!ready)?'none':'';
+  nx.disabled=!(ready||state.free);nx.classList.toggle('ready',ready);
+  $('#nextT').textContent=last?'Replay the journey':'Next: '+r.next;
+  buildSteps();
+}
+function say(who,text,pos){if(!text)return;const b=document.createElement('div');b.className='bubble '+(who==='d'?'doc':'');b.textContent=text;b.style.left=(pos[0]/16)+'%';b.style.top=(pos[1]/9)+'%';bubbles.appendChild(b);requestAnimationFrame(()=>b.classList.add('show'));setTimeout(()=>{b.classList.remove('show');setTimeout(()=>b.remove(),400)},2600);}
+function bubblePos(who){const r=ROOMS[state.room];const e=document.getElementById(who==='p'?'patient':'doc');if(!e)return[800,200];const m=new DOMMatrix(getComputedStyle(e).transform);return[m.e,m.f-(who==='p'&&r.patient&&r.patient.fin[2].includes('lie')?60:190)]}
+
+async function enter(i,fromWalk=true){
+  state.busy=true;state.room=i;const r=ROOMS[i];
+  scene.classList.add('in');
+  const d=r.draw();setTimeout(fit,0);
+  const pat=r.patient?figure({...PT,id:'patient',x:-260,y:r.patient.stand[1],pose:'walk',flip:false,blur:r.patient.cls==='blur',folder:r.patient.cls==='folder',scale:2}):'';
+  scene.innerHTML=`<rect width="1600" height="900" fill="#e4e6ee"/><g class="bgl">${d.bg}</g><g id="actors">${r.actors()}${pat}</g><g class="bgl">${d.fg}</g><image href="${TEX}" width="1600" height="900" preserveAspectRatio="none" opacity=".28" pointer-events="none"/><rect width="1600" height="900" fill="url(#gVig)" pointer-events="none"/><g id="hotspots"></g>`;
+  hsRender(r);
+  updateHud();
+  void scene.getBoundingClientRect();scene.classList.remove('in');
+  buildSteps();
+  if(r.patient){
+    const p=r.patient,e=$('#patient');
+    if(fromWalk&&!reduced){
+      e.style.transition='none';setFig('patient',-260,p.stand[1],'walk',false);void e.getBoundingClientRect();
+      e.style.transition='transform 2.6s linear';setFig('patient',p.stand[0],p.stand[1],'walk',false);
+      await sleep(2650);
+    }
+    e.style.transition='';
+    setFig('patient',p.stand[0],p.stand[1],'stand',false);await sleep(350);
+    if(p.fin[2]!=='stand'||p.cls==='folder'){setFig('patient',p.fin[0],p.fin[1],p.fin[2]);await sleep(950);}
+    if(p.fin[2].includes('lie'))e.querySelector('.rot');
+  }else{await sleep(500)}
+  document.querySelectorAll('.hs').forEach((h,k)=>setTimeout(()=>h.classList.add('on'),k*90));
+  state.busy=false;
+  if(r.id==='er')say('p','Hi doctor. My left eye keeps blurring.',[ (r.patient?.fin[0]||900),300]);
+  if(r.id==='class')say('d','Let us turn this case into a framework.',[340,600]);
+}
+function hsRender(r){
+  $('#hotspots').innerHTML=r.hs.map((h,k)=>{const w=h.label.length*11+30;const lx=h.lp==='r'?42:h.lp==='l'?-42-w:-w/2,ly=h.lp==='b'?44:h.lp==='t'?-82:-18;
+   return `<g class="hs ${state.seen[state.room].has(h.id)?'seen on':''}" data-k="${k}" tabindex="0" role="button" aria-label="${h.label||h.id}" transform="translate(${h.x},${h.y})"><g class="hsin"><circle r="40" fill="transparent"/><circle class="ring" r="26"/><circle class="core" r="${h.nolabel?15:19}"/><circle r="5" fill="#fff"/>${h.nolabel?'':`<g class="lab" transform="translate(${lx},${ly})"><rect width="${w}" height="38" rx="19"/><text x="${w/2}" y="26" text-anchor="middle">${h.label}</text></g>`}</g></g>`}).join('');
+}
+$('#scene').addEventListener('click',e=>{const g=e.target.closest('.hs');if(g&&!state.busy)activate(+g.dataset.k)});
+$('#scene').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('hs')){e.preventDefault();activate(+e.target.dataset.k)}});
+
+async function activate(k){
+  const r=ROOMS[state.room],h=r.hs[k];state.busy=true;
+  if(h.say&&!reduced){say(h.say[0],h.say[1],bubblePos(h.say[0]));const d=$('#doc');if(d&&h.say[0]==='d'){d.classList.add('wave')}await sleep(900);$('#doc')?.classList.remove('wave')}
+  openDialog(CONTENT[h.c]());state.seen[state.room].add(h.id);state.busy=false;
+}
+let tabsData=null;
+function openDialog(c){
+  $('#dlg').className='dlg '+(c.variant||'');$('#dT').textContent=c.title;$('#dK').textContent=c.kicker||'';
+  const tabs=$('#dTabs');
+  if(c.tabs){tabs.style.display='flex';tabs.innerHTML=c.tabs.map((t,i)=>`<button class="tab ${i?'':'on'}" data-t="${i}">${t.t}</button>`).join('');tabsData=c.tabs;$('#dBody').innerHTML=c.tabs[0].h}
+  else{tabs.style.display='none';tabsData=null;$('#dBody').innerHTML=c.html}
+  wirePath();$('#scrim').classList.add('open');$('#dX').focus();
+}
+function wirePath(){const out=$('#pathOut');if(!out)return;const show=i=>{const p=PATH[i];out.innerHTML=`<div class="mid" style="font-size:26px">${p[0]}</div><p><b>Typical causes:</b> ${p[1]}</p><p><b>Field defect:</b> ${p[2]}</p>`;document.querySelectorAll('.pathbtns button').forEach((b,j)=>b.classList.toggle('on',i===j))};show(0);document.querySelectorAll('.pathbtns button').forEach(b=>b.onclick=()=>show(+b.dataset.p))}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b||!tabsData)return;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));$('#dBody').innerHTML=tabsData[+b.dataset.t].h});
+function closeDialog(){$('#scrim').classList.remove('open');const r=ROOMS[state.room];r.hs.forEach(h=>{const i=r.hs.indexOf(h);const el=document.querySelector(`.hs[data-k="${i}"]`);if(el&&state.seen[state.room].has(h.id))el.classList.add('seen')});updateHud()}
+$('#dX').onclick=closeDialog;$('#scrim').addEventListener('click',e=>{if(e.target.id==='scrim')closeDialog()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#scrim').classList.contains('open'))closeDialog();
+  if(state.free&&!$('#scrim').classList.contains('open')&&!state.busy){if(e.key==='ArrowRight'&&state.room<ROOMS.length-1)go(state.room+1);if(e.key==='ArrowLeft'&&state.room>0)go(state.room-1,true)}});
+
+async function leave(){
+  const r=ROOMS[state.room];if(r.patient&&!reduced){const p=r.patient,e=$('#patient');
+    document.querySelectorAll('.hs').forEach(h=>h.classList.remove('on'));
+    setFig('patient',p.stand[0],p.stand[1],'stand');await sleep(800);
+    e.style.transition='transform 2.2s linear';setFig('patient',1900,p.stand[1],'walk',false);await sleep(1500);}
+}
+async function go(i,skipWalk){
+  if(state.busy)return;state.busy=true;
+  if(!skipWalk)await leave();
+  scene.classList.add('out');await sleep(420);scene.classList.remove('out');
+  await enter(i,!skipWalk);
+}
+$('#next').onclick=async()=>{
+  if(state.busy)return;
+  if(state.room===ROOMS.length-1){state.seen=ROOMS.map(()=>new Set());state.done=ROOMS.map(()=>false);state.room=-1;await go(0,true);return}
+  await go(state.room+1);
+};
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('.step');if(b&&!b.disabled&&+b.dataset.i!==state.room)go(+b.dataset.i,true)});
+$('#free').onchange=e=>{state.free=e.target.checked;updateHud()};
+
+/* intro animation + start */
+$('#introfig').innerHTML=`<g id="ifw" style="transform:translate(-60px,0)">${figure({...PT,id:'ifig',x:0,y:0,pose:'walk',scale:1.0})}</g>`;
+(function(){const g=document.getElementById('ifig');g.style.transform='translate(0,0)';let x=-40;const f=document.getElementById('ifig');function t(){x+=1.6;if(x>560)x=-40;f.style.transition='none';f.style.transform=`translate(${x}px,85px) scale(1.15)`;if($('#intro')&&!$('#intro').classList.contains('gone'))requestAnimationFrame(t)}t()})();
+$('#go').onclick=()=>{$('#intro').classList.add('gone');setTimeout(()=>go(0,true).then(()=>{}),300)};
+function fit(){const m=$('#scroller');const W=innerWidth,H=innerHeight;const portrait=W<820&&W<H;document.body.classList.toggle('portrait',portrait);
+  const appH=document.querySelector('.appbar').offsetHeight;let h;
+  if(portrait){h=Math.min(W*1.25,(H-appH)*.62);m.style.height=h+'px'}else{m.style.height='';h=Math.min(m.clientHeight,m.clientWidth*9/16)}
+  const st=$('#stage');st.style.height=h+'px';st.style.width=(h*16/9)+'px';
+  document.documentElement.style.setProperty('--hsz',portrait?1.7:(h<330?1.6:h<450?1.3:1));if(portrait)m.scrollLeft=(m.scrollWidth-m.clientWidth)/2}
+addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));fit();
+buildSteps();
+// initial first room walks in even when started via go(0,true): enable walk-in for the very first entrance
+const _go=go;go=async function(i,s){if(i===0&&state.room===-1){s=false;state.busy=true;await enter(0,true);return}return _go(i,s)};
+</script>
+</body>
+</html>
